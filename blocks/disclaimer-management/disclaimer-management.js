@@ -1,7 +1,7 @@
 const API_BASE_URL = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/getDisclaimer';
 const API_BASE_URL_SEARCH = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/search';
-const API_BASE_URL_WITH_STATE = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/disclaimers-state';
-const API_BASE_URL_SEARCH_STATE = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/search-state';
+const API_BASE_URL_WITH_STATE = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/filter';
+const API_BASE_URL_SEARCH_STATE = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/filter-search';
 const LOB_API_URL = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/lob';
 const STATE_REGIONS_API_URL = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/state-regions';
 const INITIAL_API_LIMIT = 101; // Fetch 101 records on first call to check if more exist
@@ -98,7 +98,8 @@ export default async function decorate(block) {
             </select>
           </div>
           
-          <button type="button" class="disclaimer-new-button btn-primary">+ New disclaimer</button>
+        <!-- TODO: Implement the New Disclaimer functionality 
+        <button type="button" class="disclaimer-new-button btn-primary">+ New disclaimer</button> -->
         </div>
 
         <div class="more-filters-toggle">
@@ -226,6 +227,13 @@ export default async function decorate(block) {
     if (description && pageHeader) {
         const descParagraph = document.createElement('p');
         descParagraph.innerHTML = description.innerHTML;
+        // Initially replace {{disclaimerCount}} with a span containing 0, marked for later update
+        if (descParagraph.innerHTML.includes('{{disclaimerCount}}')) {
+            descParagraph.innerHTML = descParagraph.innerHTML.replace(
+                /\{\{disclaimerCount\}\}/g,
+                '<span data-disclaimer-count>0</span>'
+            );
+        }
         pageHeader.append(descParagraph);
     }
 
@@ -313,6 +321,7 @@ export default async function decorate(block) {
     let currentOffset = 0;
     let hasMoreRecords = false;
     let isInitialLoad = true;
+    let totalLOBCount = 0;
 
     // Store applied filter values (only updated when Apply button is clicked)
     let appliedFilters = {
@@ -321,68 +330,95 @@ export default async function decorate(block) {
         audiences: []
     };
 
-    // Function to build API URL with dynamic parameters
+    // Function to build API URL with dynamic parameters.
+    // Existing API routes are preserved. The local filter and filter-search
+    // persisted queries are used for state-only and state+search requests.
     function buildApiUrl(offset = 0, limit = INITIAL_API_LIMIT) {
         const params = [];
 
-        // Use applied filter values instead of current UI values
         const stateValue = appliedFilters.state;
         const regionValue = appliedFilters.region;
         const hasStateFilter = stateValue && stateValue.trim() !== '';
-        
-        // Check if there's a search query
+
         const searchQuery = searchInput.value.trim();
         const hasSearchQuery = searchQuery !== '';
 
-        // Choose the appropriate base URL based on search query and state filter
+        // Keep the existing API selection for default, search, and search+state.
         let baseUrl;
         if (hasSearchQuery) {
-            // If searching, use search-specific APIs
             baseUrl = hasStateFilter ? API_BASE_URL_SEARCH_STATE : API_BASE_URL_SEARCH;
         } else {
-            // If not searching, use regular APIs
             baseUrl = hasStateFilter ? API_BASE_URL_WITH_STATE : API_BASE_URL;
         }
 
-        // Use dynamic offset and limit
         params.push(`offset=${offset}`);
         params.push(`limit=${limit}`);
 
-        // Add state and region parameters when state filter is selected
         if (hasStateFilter) {
-            // region parameter: highmark:usa/{state}/{region or "all"}
-            const regionParam = regionValue && regionValue.trim() !== ''
-                ? `highmark:usa/${stateValue}/${regionValue}`
-                : `highmark:usa/${stateValue}/all`;
-            params.push(`region=${regionParam}`);
+            if (
+                baseUrl === API_BASE_URL_WITH_STATE
+                || baseUrl === API_BASE_URL_SEARCH_STATE
+            ) {
+                // Local filter and filter-search persisted queries use complete
+                // Highmark tag values. Do not send a synthetic ALL region.
+                params.push(`state=highmark:usa/${stateValue}`);
 
-            // state parameter: highmark:usa/{state}
-            params.push(`state=highmark:usa/${stateValue}`);
-
-            // stateAll parameter: highmark:usa/{state}/all
-            params.push(`stateAll=highmark:usa/${stateValue}/all`);
+                if (regionValue && regionValue.trim() !== '') {
+                    params.push(`region=highmark:usa/${stateValue}/${regionValue}`);
+                }
+            } else {
+                // Preserve the existing parameter format for the other APIs.
+                const regionParam = regionValue && regionValue.trim() !== ''
+                    ? `highmark:usa/${stateValue}/${regionValue}`
+                    : `highmark:usa/${stateValue}/all`;
+                params.push(`region=${regionParam}`);
+                params.push(`state=highmark:usa/${stateValue}`);
+                params.push(`stateAll=highmark:usa/${stateValue}/all`);
+            }
         }
 
-        // Add LOB parameter only if a value is selected (not placeholder)
-        const lob = productLineFilter.value;
+        // Include the selected Line of Business in the new State API
+        // as well as the existing API routes.
+        const lob = productLineFilter.value.trim();
         if (lob) {
             params.push(`lob=${lob}`);
         }
 
-        // Always add search parameter (empty if no search query)
+        // Always include search, including an empty value.
         params.push(`search=${searchQuery}`);
 
-        // Add audience filter as individual parameters (e.g., memberAudience=true)
-        // Use applied audiences instead of current checkbox state
-        appliedFilters.audiences.forEach(audience => {
-            params.push(`${audience}Audience=true`);
-        });
+        // Preserve existing audience parameter behaviour for legacy APIs.
+        // For the new state endpoint, send all three booleans when at least
+        // one audience is selected, so unchecked audiences are explicitly false.
+        if (
+            (
+                baseUrl === API_BASE_URL_WITH_STATE
+                || baseUrl === API_BASE_URL_SEARCH_STATE
+            )
+            && appliedFilters.audiences.length > 0
+        ) {
+            const selectedAudiences = new Set(appliedFilters.audiences);
+            params.push(`memberAudience=${selectedAudiences.has('member')}`);
+            params.push(`providerAudience=${selectedAudiences.has('provider')}`);
+            params.push(`prospectAudience=${selectedAudiences.has('prospect')}`);
+        } else {
+            appliedFilters.audiences.forEach((audience) => {
+                params.push(`${audience}Audience=true`);
+            });
+        }
 
-        // Join parameters with semicolon and encode
-        const paramString = params.join(';');
-        const encodedParams = encodeURIComponent(paramString);
+        // Existing APIs retain their original URL construction.
+        if (
+            baseUrl !== API_BASE_URL_WITH_STATE
+            && baseUrl !== API_BASE_URL_SEARCH_STATE
+        ) {
+            const paramString = params.join(';');
+            const encodedParams = encodeURIComponent(paramString);
+            return `${baseUrl}%3B${encodedParams}`;
+        }
 
-        return `${baseUrl}%3B${encodedParams}`;
+        // Local filter and filter-search persisted-query endpoints.
+        return `${baseUrl}%3B${encodeURIComponent(params.join(';'))}`;
     }
 
     // Convert an AEM GraphQL record into the UI data structure.
@@ -826,21 +862,34 @@ export default async function decorate(block) {
 
             let items = [];
             
-            // Check if response uses the search structure (byName, byId, byOwner)
-            // This happens when using either API_BASE_URL_SEARCH or API_BASE_URL_SEARCH_STATE
-            if (data?.data?.byName || data?.data?.byId || data?.data?.byOwner) {
+            // The local filter-search query searches Disclaimer Name, ID, and Owner
+            // through separate aliases. Combine those results for this API only.
+            if (apiUrl.startsWith(API_BASE_URL_SEARCH_STATE)) {
+                const byNameItems = data?.data?.byName?.items || [];
+                const byIdItems = data?.data?.byId?.items || [];
+                const byOwnerItems = data?.data?.byOwner?.items || [];
+                const uniqueItems = new Map();
+
+                [...byNameItems, ...byIdItems, ...byOwnerItems].forEach((item) => {
+                    const uniqueKey = item._path || item.disclaimerId;
+                    if (uniqueKey) {
+                        uniqueItems.set(uniqueKey, item);
+                    }
+                });
+
+                items = Array.from(uniqueItems.values());
+            } else if (data?.data?.byName || data?.data?.byId || data?.data?.byOwner) {
                 const searchQuery = searchInput.value.trim();
-                
+
                 if (!searchQuery) {
                     // Initial load or no search: use byName
                     items = data?.data?.byName?.items || [];
                 } else {
-                    // Search (with or without state filter): check which object has data
+                    // Preserve the existing behavior for the other search APIs.
                     const byNameItems = data?.data?.byName?.items || [];
                     const byIdItems = data?.data?.byId?.items || [];
                     const byOwnerItems = data?.data?.byOwner?.items || [];
-                    
-                    // Use the first object that has items
+
                     if (byNameItems.length > 0) {
                         items = byNameItems;
                     } else if (byIdItems.length > 0) {
@@ -981,21 +1030,35 @@ export default async function decorate(block) {
                 throw new Error('Unexpected LOB API response: data.disclaimerHubList.items is missing.');
             }
 
-            // Extract unique LOB values
-            const uniqueLOBs = [...new Set(
-                items
-                    .map(item => item.lineOfBusinessCategory)
-                    .filter(lob => lob && lob.trim() !== '')
-            )];
+            // Count records for each Line of Business category.
+            const lobCounts = new Map();
 
-            // Sort alphabetically
-            uniqueLOBs.sort((a, b) => a.localeCompare(b));
+            items.forEach((item) => {
+                const lob = item.lineOfBusinessCategory;
 
-            // Populate the select box
-            uniqueLOBs.forEach(lob => {
+                if (typeof lob === 'string' && lob.trim() !== '') {
+                    const category = lob.trim();
+                    lobCounts.set(category, (lobCounts.get(category) || 0) + 1);
+                }
+            });
+
+            // Calculate and log the overall number of records across all LOB categories.
+            totalLOBCount = [...lobCounts.values()].reduce((total, count) => total + count, 0);
+
+            // Update the page-header description with totalLOBCount
+            const countElement = pageHeader.querySelector('[data-disclaimer-count]');
+            if (countElement) {
+                countElement.textContent = totalLOBCount;
+            }
+
+            // Sort categories alphabetically.
+            const sortedLOBs = [...lobCounts.keys()].sort((a, b) => a.localeCompare(b));
+
+            // Populate the dropdown with each category and its record count.
+            sortedLOBs.forEach((lob) => {
                 const option = document.createElement('option');
                 option.value = lob;
-                option.textContent = lob;
+                option.textContent = `${lob} (${lobCounts.get(lob)})`;
                 productLineFilter.appendChild(option);
             });
 
@@ -1059,7 +1122,10 @@ export default async function decorate(block) {
             });
 
             // Convert sets to sorted arrays and populate state dropdown
-            const states = Object.keys(stateRegionsMap).sort();
+            // Filter out 'all' option from states
+            const states = Object.keys(stateRegionsMap)
+                .filter(state => state.toLowerCase() !== 'all')
+                .sort();
 
             states.forEach(state => {
                 const option = document.createElement('option');
@@ -1074,35 +1140,26 @@ export default async function decorate(block) {
 
                 // Check if state is selected and it's not "all"
                 if (selectedState && selectedState.toLowerCase() !== 'all' && stateRegionsMap[selectedState]) {
-                    // Clear existing region options
-                    regionFilter.innerHTML = '';
+                    // Clear existing region options and add placeholder
+                    regionFilter.innerHTML = '<option value="">Select Region</option>';
 
                     // Sort regions and populate the dropdown
                     const regions = Array.from(stateRegionsMap[selectedState]).sort();
 
-                    // Check if "all" exists in the regions data
-                    const hasAllOption = regions.some((region) => region.toLowerCase() === 'all');
+                    // Add actual regions only; do not create or select an ALL option.
+                    regions
+                        .filter((region) => region.toLowerCase() !== 'all')
+                        .forEach((region) => {
+                            const option = document.createElement('option');
+                            option.value = region;
+                            option.textContent = region.toUpperCase();
+                            regionFilter.appendChild(option);
+                        });
 
-                    // If "all" doesn't exist, add it as the first option
-                    if (!hasAllOption) {
-                        const allOption = document.createElement('option');
-                        allOption.value = 'all';
-                        allOption.textContent = 'ALL';
-                        regionFilter.appendChild(allOption);
-                    }
+                    // Keep the placeholder selected until the user chooses a region.
+                    regionFilter.value = '';
 
-                    // Add all regions from the data
-                    regions.forEach((region) => {
-                        const option = document.createElement('option');
-                        option.value = region;
-                        option.textContent = region.toUpperCase();
-                        regionFilter.appendChild(option);
-                    });
-
-                    // Explicitly set the region dropdown value to "all"
-                    regionFilter.value = 'all';
-
-                    // Enable region dropdown
+                    // Enable region dropdown.
                     regionFilter.disabled = false;
                 } else {
                     // When no state is selected or state is "all", disable region dropdown
