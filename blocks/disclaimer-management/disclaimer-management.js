@@ -1,4 +1,3 @@
-// old API = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/getDisclaimer'
 const API_BASE_URL = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/getDisclaimer';
 const API_BASE_URL_SEARCH = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/search';
 const API_BASE_URL_WITH_STATE = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/disclaimers-state';
@@ -179,7 +178,7 @@ export default async function decorate(block) {
         >
           <div class="modal-head">
             <div class="modal-heading">
-                <h3 id="modal-title">disclaimer Preview</h3>
+                <h3 id="modal-title">Disclaimer Preview</h3>
                 <p class="disclaimer-preview-updated"></p>
             </div>
 
