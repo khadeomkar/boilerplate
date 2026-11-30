@@ -322,6 +322,7 @@ export default async function decorate(block) {
     let hasMoreRecords = false;
     let isInitialLoad = true;
     let totalLOBCount = 0;
+    let initialLOBCount = 0; // Store initial count for restoration
 
     // Store applied filter values (only updated when Apply button is clicked)
     let appliedFilters = {
@@ -689,6 +690,25 @@ export default async function decorate(block) {
 
         pagination.append(recordCount);
 
+        // Update disclaimerCount in page header
+        const countElement = pageHeader.querySelector('[data-disclaimer-count]');
+        if (countElement) {
+            // Check if we're displaying filtered/searched results or initial load
+            const isFiltered = searchInput.value.trim() !== '' || 
+                               appliedFilters.state !== '' || 
+                               appliedFilters.region !== '' || 
+                               appliedFilters.audiences.length > 0 ||
+                               productLineFilter.value.trim() !== '';
+            
+            if (isFiltered) {
+                // Show current filtered count (same as pagination)
+                countElement.textContent = totalCount;
+            } else {
+                // Show initial LOB count when no filters are active
+                countElement.textContent = initialLOBCount || totalLOBCount;
+            }
+        }
+
         // Pagination controls.
         const controls = document.createElement('div');
         controls.className = 'disclaimer-pagination-controls';
@@ -1044,6 +1064,7 @@ export default async function decorate(block) {
 
             // Calculate and log the overall number of records across all LOB categories.
             totalLOBCount = [...lobCounts.values()].reduce((total, count) => total + count, 0);
+            initialLOBCount = totalLOBCount; // Store initial count for later restoration
 
             // Update the page-header description with totalLOBCount
             const countElement = pageHeader.querySelector('[data-disclaimer-count]');
