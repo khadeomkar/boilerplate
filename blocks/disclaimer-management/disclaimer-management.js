@@ -1068,17 +1068,14 @@ export default async function decorate(block) {
         }
     }
 
-    // Function to parse regionMarket value and extract state and region
-    function parseRegionMarket(regionMarketValue) {
-        // Format: merkle:usa/{state}/{region}
-        // Example: highmark:usa/pa/wpa -> state: pa, region: wpa
+    // Function to extract region from regionMarket value
+    function extractRegionFromMarket(regionMarketValue) {
+        // Format: highmark:usa/{state}/{region}
+        // Example: highmark:usa/pa/wpa -> returns: wpa
         const parts = regionMarketValue.split('/');
 
         if (parts.length >= 3 && parts[0] === 'highmark:usa') {
-            return {
-                state: parts[1],
-                region: parts[2]
-            };
+            return parts[2];
         }
 
         return null;
@@ -1104,28 +1101,36 @@ export default async function decorate(block) {
             const stateRegionsMap = {};
 
             items.forEach(item => {
+                // Get state from the "state" key
+                const states = item.state || [];
+                // Get regionMarket values
                 const regionMarkets = item.regionMarket || [];
 
-                regionMarkets.forEach(regionMarketValue => {
-                    const parsed = parseRegionMarket(regionMarketValue);
+                states.forEach(stateValue => {
+                    // Extract state code from format like "highmark:usa/pa"
+                    const stateParts = stateValue.split('/');
+                    const stateCode = stateParts.length >= 2 ? stateParts[1] : null;
 
-                    if (parsed) {
-                        const { state, region } = parsed;
-
-                        if (!stateRegionsMap[state]) {
-                            stateRegionsMap[state] = new Set();
+                    if (stateCode && stateCode.toLowerCase() !== 'all') {
+                        if (!stateRegionsMap[stateCode]) {
+                            stateRegionsMap[stateCode] = new Set();
                         }
 
-                        stateRegionsMap[state].add(region);
+                        // Add regions from regionMarket that belong to this state
+                        regionMarkets.forEach(regionMarketValue => {
+                            const region = extractRegionFromMarket(regionMarketValue);
+                            
+                            // Check if this regionMarket belongs to the current state
+                            if (region && regionMarketValue.includes(`/${stateCode}/`)) {
+                                stateRegionsMap[stateCode].add(region);
+                            }
+                        });
                     }
                 });
             });
 
             // Convert sets to sorted arrays and populate state dropdown
-            // Filter out 'all' option from states
-            const states = Object.keys(stateRegionsMap)
-                .filter(state => state.toLowerCase() !== 'all')
-                .sort();
+            const states = Object.keys(stateRegionsMap).sort();
 
             states.forEach(state => {
                 const option = document.createElement('option');
