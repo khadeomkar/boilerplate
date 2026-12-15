@@ -9,6 +9,9 @@ import {
     API_CONFIG,
 } from '../../config/api-config.js';
 
+// Import API utility functions
+import { fetchGet } from '../../scripts/api-utils.js';
+
 // Use API configuration constants
 const INITIAL_API_LIMIT = API_CONFIG.INITIAL_LIMIT;
 const SUBSEQUENT_API_LIMIT = API_CONFIG.SUBSEQUENT_LIMIT;
@@ -879,13 +882,7 @@ export default async function decorate(block) {
             const fetchLimit = limit !== null ? limit : (isInitialLoad ? INITIAL_API_LIMIT : SUBSEQUENT_API_LIMIT);
 
             const apiUrl = buildApiUrl(offset, fetchLimit);
-            const response = await fetch(apiUrl);
-
-            if (!response.ok) {
-                throw new Error(`API request failed: ${response.status}`);
-            }
-
-            const data = await response.json();
+            const data = await fetchGet(apiUrl);
 
             let items = [];
             
@@ -1044,13 +1041,7 @@ export default async function decorate(block) {
     // Function to fetch and populate Line of Business options
     async function fetchAndPopulateLOB() {
         try {
-            const response = await fetch(LOB_API_URL);
-
-            if (!response.ok) {
-                throw new Error(`LOB API request failed: ${response.status}`);
-            }
-
-            const data = await response.json();
+            const data = await fetchGet(LOB_API_URL);
             const items = data?.data?.disclaimerHubList?.items;
 
             if (!Array.isArray(items)) {
@@ -1112,13 +1103,7 @@ export default async function decorate(block) {
     // Function to fetch and populate State and Region options
     async function fetchAndPopulateStateRegions() {
         try {
-            const response = await fetch(STATE_REGIONS_API_URL);
-
-            if (!response.ok) {
-                throw new Error(`State-Regions API request failed: ${response.status}`);
-            }
-
-            const data = await response.json();
+            const data = await fetchGet(STATE_REGIONS_API_URL);
             const items = data?.data?.disclaimerHubList?.items;
 
             if (!Array.isArray(items)) {
