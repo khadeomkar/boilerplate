@@ -1,0 +1,390 @@
+/**
+ * Common Form Elements Styles
+ * Reusable styles for inputs, selects, checkboxes, and buttons across the project
+ */
+
+/* ============================================
+   INPUT FIELDS
+   ============================================ */
+
+/* Base input styling */
+.form-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 12px;
+  border: 1px solid var(--n400);
+  color: var(--black);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--highmark-blue);
+}
+
+.form-input::placeholder {
+  color: var(--n600);
+}
+
+/* Input with icon on the left */
+.form-input-with-icon {
+  padding-left: 40px;
+}
+
+/* Input with action button on the right */
+.form-input-with-button {
+  padding-right: 48px;
+}
+
+/* Search input specific */
+input[type="search"].form-input::-webkit-search-cancel-button,
+input[type="search"].form-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Input container for icon/button positioning */
+.form-input-container {
+  position: relative;
+  width: 100%;
+}
+
+/* Icon inside input (left side) */
+.form-input-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  fill: var(--n600);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Clear/close button inside input (right side) */
+.form-input-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--n600);
+  font-size: 35px;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.form-input-clear.visible {
+  display: flex;
+}
+
+.form-input-clear:hover {
+  background: var(--n200);
+  color: var(--n800);
+}
+
+.form-input-clear:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+/* ============================================
+   SELECT DROPDOWNS
+   ============================================ */
+
+.form-select {
+  padding: 7px 40px 7px 16px;
+  border: 1px solid var(--n400);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--black);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-image 0.3s ease;
+  min-width: 150px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+}
+
+.form-select:focus {
+  outline: none;
+  border-color: var(--highmark-blue);
+}
+
+.form-select:disabled {
+  background-color: var(--n200);
+  color: var(--n600);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* When dropdown is open (requires JS to toggle class) */
+.form-select.open {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpolyline points='18 15 12 9 6 15'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+/* ============================================
+   CHECKBOXES
+   ============================================ */
+
+.form-checkbox-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--black);
+}
+
+.form-checkbox-wrapper input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--together-blue);
+}
+
+.form-checkbox-wrapper:hover {
+  color: var(--n900);
+}
+
+.form-checkbox-wrapper span {
+  user-select: none;
+}
+
+/* Checkbox group container */
+.form-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-checkbox-group-horizontal {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+
+/* Base button styles */
+.btn {
+  padding: 8px 20px;
+  border: 1px solid var(--n400);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  font-family: inherit;
+  line-height: 1.5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Primary button */
+.btn-primary {
+  background: var(--together-blue);
+  color: var(--white);
+  border-color: var(--together-blue);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--highmark-blue);
+  border-color: var(--highmark-blue);
+}
+
+/* Secondary button */
+.btn-secondary {
+  background: var(--white);
+  color: var(--n700);
+  border-color: var(--n400);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--n200);
+}
+
+/* Tertiary/Ghost button (no background) */
+.btn-tertiary {
+  background: transparent;
+  color: var(--together-blue);
+  border: none;
+  padding: 8px 12px;
+}
+
+.btn-tertiary:hover:not(:disabled) {
+  background: var(--n200);
+  color: var(--n900);
+}
+
+/* Danger/Delete button */
+.btn-danger {
+  background: var(--white);
+  color: var(--danger-red);
+  border-color: var(--danger-red);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-red);
+  color: var(--white);
+  border-color: var(--danger-red-dark);
+}
+
+/* Small button size */
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+/* Large button size */
+.btn-lg {
+  padding: 10px 24px;
+  font-size: 15px;
+}
+
+/* Button with icon */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-icon svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Icon-only button (square) */
+.btn-icon-only {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Button group */
+.btn-group {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* ============================================
+   FORM GROUPS & LABELS
+   ============================================ */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--black);
+  display: block;
+}
+
+.form-label-required::after {
+  content: " *";
+  color: var(--danger-red);
+}
+
+.form-help-text {
+  font-size: 13px;
+  color: var(--n600);
+  margin-top: 4px;
+}
+
+.form-error-text {
+  font-size: 13px;
+  color: var(--danger-red);
+  margin-top: 4px;
+}
+
+/* Error state for inputs */
+.form-input.error,
+.form-select.error {
+  border-color: var(--danger-red);
+}
+
+.form-input.error:focus,
+.form-select.error:focus {
+  border-color: var(--danger-red);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+/* Success state for inputs */
+.form-input.success,
+.form-select.success {
+  border-color: var(--success-green);
+}
+
+.form-input.success:focus,
+.form-select.success:focus {
+  border-color: var(--success-green);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .btn-group {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .form-checkbox-group-horizontal {
+    flex-direction: column;
+  }
+}

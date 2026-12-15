@@ -87,11 +87,12 @@ export default async function decorate(block) {
             <input
               id="disclaimer-search"
               type="search"
+              class="form-input form-input-with-icon form-input-with-button"
               placeholder=""
             />
             <button
               type="button"
-              class="search-close"
+              class="search-close form-input-clear"
               aria-label="Clear search"
             >
               &times;
@@ -99,7 +100,7 @@ export default async function decorate(block) {
           </div>
           
           <div class="toolbar-filters">
-            <select id="product-line-filter" class="disclaimer-filter-select">
+            <select id="product-line-filter" class="disclaimer-filter-select form-select">
               <option value="">Line of Business</option>
             </select>
           </div>
@@ -120,40 +121,40 @@ export default async function decorate(block) {
         <div class="more-filters-section" hidden>
           <div class="more-filters-grid">
             <div class="filter-group">
-              <label for="state-filter">State</label>
-              <select id="state-filter" class="disclaimer-filter-select">
+              <label for="state-filter" class="form-label">State</label>
+              <select id="state-filter" class="disclaimer-filter-select form-select">
                 <option value="">Select State</option>
               </select>
             </div>
 
             <div class="filter-group">
-              <label for="region-filter">Region</label>
-              <select id="region-filter" class="disclaimer-filter-select">
+              <label for="region-filter" class="form-label">Region</label>
+              <select id="region-filter" class="disclaimer-filter-select form-select">
                 <option value="">Select Region</option>
               </select>
             </div>
 
             <div class="filter-group">
-              <label>Audience</label>
-              <div class="checkbox-group">
-                <label class="checkbox-label">
+              <label class="form-label">Audience</label>
+              <div class="checkbox-group form-checkbox-group-horizontal">
+                <label class="checkbox-label form-checkbox-wrapper">
                   <input type="checkbox" name="audience" value="prospect" />
                   <span>Prospect</span>
                 </label>
-                <label class="checkbox-label">
+                <label class="checkbox-label form-checkbox-wrapper">
                   <input type="checkbox" name="audience" value="member" />
                   <span>Member</span>
                 </label>
-                <label class="checkbox-label">
+                <label class="checkbox-label form-checkbox-wrapper">
                   <input type="checkbox" name="audience" value="provider" />
                   <span>Provider</span>
                 </label>
               </div>
             </div>
 
-            <div class="filter-actions">
-              <button type="button" class="filter-apply-button btn-primary">Apply</button>
-              <button type="button" class="filter-clear-button btn-secondary">Clear</button>
+            <div class="filter-actions btn-group">
+              <button type="button" class="filter-apply-button btn btn-primary">Apply</button>
+              <button type="button" class="filter-clear-button btn btn-secondary">Clear</button>
             </div>
           </div>
         </div>
@@ -520,7 +521,7 @@ export default async function decorate(block) {
                 const previewButton = document.createElement('button');
 
                 previewButton.type = 'button';
-                previewButton.className = 'disclaimer-preview-button';
+                previewButton.className = 'disclaimer-preview-button btn btn-secondary';
 
                 const eyeIcon = `
                     <svg

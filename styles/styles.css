@@ -11,6 +11,7 @@
  */
 
 @import url('https://fonts.googleapis.com/css2?family=Sofia+Sans:ital,wght@0,1..1000;1,1..1000&display=swap');
+@import url('forms.css');
 
 :root {
   /* colors */
@@ -33,6 +34,10 @@
   --mist-green: #9CD5BA;
   --blush: #FAC1B3;
   --bridge-yellow: #FFF689;
+  --danger-red: #dc2626;
+  --danger-red-dark: #b91c1c;
+  --success-green: #16a34a;
+  --success-green-dark: #15803d;
   --n1000: #E4F4FC;
   --n900: #1A1A2E;
   --n800: #2D2D44;
