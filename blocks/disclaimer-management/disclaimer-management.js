@@ -1,13 +1,19 @@
-const API_BASE_URL = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/getDisclaimer';
-const API_BASE_URL_SEARCH = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/search';
-const API_BASE_URL_WITH_STATE = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/filter';
-const API_BASE_URL_SEARCH_STATE = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/filter-search';
-const LOB_API_URL = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/lob';
-const STATE_REGIONS_API_URL = 'https://publish-p233649-e2378578.adobeaemcloud.com/graphql/execute.json/merkle-highmark/state-regions';
-const INITIAL_API_LIMIT = 101; // Fetch 101 records on first call to check if more exist
-const SUBSEQUENT_API_LIMIT = 100; // Fetch 100 records on subsequent calls
-const PAGE_SIZE = 10; // Display 10 items per page
-const maxVisiblePages = 5;
+// Import API configuration from centralized config file
+import {
+    API_BASE_URL,
+    API_BASE_URL_SEARCH,
+    API_BASE_URL_WITH_STATE,
+    API_BASE_URL_SEARCH_STATE,
+    LOB_API_URL,
+    STATE_REGIONS_API_URL,
+    API_CONFIG,
+} from '../../config/api-config.js';
+
+// Use API configuration constants
+const INITIAL_API_LIMIT = API_CONFIG.INITIAL_LIMIT;
+const SUBSEQUENT_API_LIMIT = API_CONFIG.SUBSEQUENT_LIMIT;
+const PAGE_SIZE = API_CONFIG.PAGE_SIZE;
+const maxVisiblePages = API_CONFIG.MAX_VISIBLE_PAGES;
 
 // Default values for authorable settings.
 const defaultSettings = {
