@@ -12,6 +12,9 @@ import {
 // Import API utility functions
 import { fetchGet } from '../../scripts/api-utils.js';
 
+// Import pagination utilities
+import { createPagination, getPaginatedItems } from '../../scripts/pagination-utils.js';
+
 // Use API configuration constants
 const INITIAL_API_LIMIT = API_CONFIG.INITIAL_LIMIT;
 const SUBSEQUENT_API_LIMIT = API_CONFIG.SUBSEQUENT_LIMIT;
@@ -467,24 +470,9 @@ export default async function decorate(block) {
 
     function renderRows() {
         tbody.replaceChildren();
-        pagination.replaceChildren();
 
-        // Use client-side pagination with all fetched disclaimers
-        const totalPages = Math.ceil(filteredDisclaimers.length / PAGE_SIZE);
-
-        currentPage = Math.max(
-            1,
-            Math.min(currentPage, totalPages || 1),
-        );
-
-        const startIndex = (currentPage - 1) * PAGE_SIZE;
-        const endIndex = Math.min(
-            startIndex + PAGE_SIZE,
-            filteredDisclaimers.length,
-        );
-
-        // Get only the disclaimers for the current page
-        const pageDisclaimers = filteredDisclaimers.slice(startIndex, endIndex);
+        // Get paginated items for current page
+        const pageDisclaimers = getPaginatedItems(filteredDisclaimers, currentPage, PAGE_SIZE);
 
         // Create a mapping of column headers to their rendering functions
         const columnRenderers = {
@@ -687,141 +675,45 @@ export default async function decorate(block) {
             tbody.append(row);
         });
 
-        // Record count.
-        const recordCount = document.createElement('p');
-        recordCount.className = 'disclaimer-record-count';
-        // When hasMoreRecords is true, display count as multiples of 100 with "+"
-        // e.g., 101 records → "100+", 201 records → "200+"
-        const totalCount = hasMoreRecords
-            ? `${Math.floor(filteredDisclaimers.length / 100) * 100}+`
-            : filteredDisclaimers.length;
-        recordCount.textContent =
-            `Showing ${filteredDisclaimers.length ? startIndex + 1 : 0}-${endIndex} of ${totalCount} records`;
-
-        pagination.append(recordCount);
+        // Use pagination utility to create pagination controls
+        createPagination(pagination, {
+            currentPage,
+            totalItems: filteredDisclaimers.length,
+            pageSize: PAGE_SIZE,
+            maxVisiblePages,
+            hasMoreRecords,
+            recordLabel: 'records',
+            onPageChange: async (page, needsMoreData) => {
+                if (needsMoreData) {
+                    // Need to fetch more data
+                    currentOffset = disclaimers.length;
+                    currentPage = page;
+                    await fetchDisclaimers(currentOffset, SUBSEQUENT_API_LIMIT, false);
+                } else {
+                    currentPage = page;
+                    renderRows();
+                }
+            }
+        });
 
         // Update disclaimerCount in page header
         const countElement = pageHeader.querySelector('[data-disclaimer-count]');
         if (countElement) {
-            // Check if we're displaying filtered/searched results or initial load
             const isFiltered = searchInput.value.trim() !== '' || 
                                appliedFilters.state !== '' || 
                                appliedFilters.region !== '' || 
                                appliedFilters.audiences.length > 0 ||
                                productLineFilter.value.trim() !== '';
             
+            const totalCount = hasMoreRecords
+                ? `${Math.floor(filteredDisclaimers.length / 100) * 100}+`
+                : filteredDisclaimers.length;
+            
             if (isFiltered) {
-                // Show current filtered count (same as pagination)
                 countElement.textContent = totalCount;
             } else {
-                // Show initial LOB count when no filters are active
                 countElement.textContent = initialLOBCount || totalLOBCount;
             }
-        }
-
-        // Pagination controls.
-        const controls = document.createElement('div');
-        controls.className = 'disclaimer-pagination-controls';
-        pagination.append(controls);
-
-        function createButton(
-            label,
-            page,
-            disabled = false,
-            active = false,
-        ) {
-            const button = document.createElement('button');
-
-            button.type = 'button';
-            button.textContent = label;
-            button.disabled = disabled;
-
-            if (active) {
-                button.classList.add('is-active');
-                button.setAttribute('aria-current', 'page');
-            }
-
-            button.addEventListener('click', async () => {
-                const totalPages = Math.ceil(filteredDisclaimers.length / PAGE_SIZE);
-
-                // Check if clicking on the last page and we might have more records
-                if (page === totalPages && hasMoreRecords) {
-                    // Need to fetch more data
-                    // Use current disclaimers length as the offset to avoid duplicates
-                    currentOffset = disclaimers.length;
-                    currentPage = page; // Set the page user wants to go to
-                    await fetchDisclaimers(currentOffset, SUBSEQUENT_API_LIMIT, false);
-                } else {
-                    currentPage = page;
-                    renderRows(); // Just re-render with new page, no API call
-                }
-            });
-
-            return button;
-        }
-
-        // Show pagination controls with ellipsis for large page counts
-        if (totalPages >= 1) {
-            const pages = [];
-
-            if (totalPages <= maxVisiblePages + 2) {
-                // Show all pages if total pages is small
-                for (let i = 1; i <= totalPages; i += 1) {
-                    pages.push(i);
-                }
-            } else {
-                // Always show first page
-                pages.push(1);
-
-                // Calculate range around current page
-                let startPage = Math.max(2, currentPage - 1);
-                let endPage = Math.min(totalPages - 1, currentPage + 1);
-
-                // Adjust range to show more pages when near start or end
-                if (currentPage <= 3) {
-                    endPage = Math.min(maxVisiblePages, totalPages - 1);
-                } else if (currentPage >= totalPages - 2) {
-                    startPage = Math.max(2, totalPages - maxVisiblePages + 1);
-                }
-
-                // Add ellipsis before middle pages if needed
-                if (startPage > 2) {
-                    pages.push('...');
-                }
-
-                // Add middle pages
-                for (let i = startPage; i <= endPage; i += 1) {
-                    pages.push(i);
-                }
-
-                // Add ellipsis after middle pages if needed
-                if (endPage < totalPages - 1) {
-                    pages.push('...');
-                }
-
-                // Always show last page
-                pages.push(totalPages);
-            }
-
-            // Render pagination buttons
-            pages.forEach((page) => {
-                if (page === '...') {
-                    const ellipsis = document.createElement('span');
-                    ellipsis.className = 'pagination-ellipsis';
-                    ellipsis.textContent = '...';
-                    ellipsis.setAttribute('aria-hidden', 'true');
-                    controls.append(ellipsis);
-                } else {
-                    controls.append(
-                        createButton(
-                            String(page),
-                            page,
-                            false,
-                            page === currentPage,
-                        ),
-                    );
-                }
-            });
         }
 
         message.textContent = filteredDisclaimers.length
