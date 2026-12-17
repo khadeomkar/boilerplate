@@ -474,7 +474,8 @@ export default async function decorate(block) {
         // Get paginated items for current page
         const pageDisclaimers = getPaginatedItems(filteredDisclaimers, currentPage, PAGE_SIZE);
 
-        // Create a mapping of column headers to their rendering functions
+        // Create a mapping of column types to their rendering functions
+        // Map various possible header names to their renderer
         const columnRenderers = {
             'name': (item) => {
                 const cell = document.createElement('td');
@@ -655,19 +656,54 @@ export default async function decorate(block) {
             },
         };
 
+        // Helper function to determine which renderer to use based on header text
+        function getRendererForHeader(header) {
+            const headerLower = header.toLowerCase().trim();
+            
+            // Check for exact matches first
+            if (columnRenderers[headerLower]) {
+                return columnRenderers[headerLower];
+            }
+            
+            // Check for partial matches or keywords
+            if (headerLower.includes('name') && !headerLower.includes('short')) {
+                return columnRenderers['name'];
+            }
+            if (headerLower.includes('updated') && headerLower.includes('last')) {
+                return columnRenderers['last updated'];
+            }
+            if (headerLower.includes('updated') && headerLower.includes('by')) {
+                return columnRenderers['updated by'];
+            }
+            if (headerLower.includes('times') && headerLower.includes('used')) {
+                return columnRenderers['times used'];
+            }
+            if (headerLower.includes('preview')) {
+                return columnRenderers['preview'];
+            }
+            if (headerLower.includes('short') && headerLower.includes('code')) {
+                return columnRenderers['short code'];
+            }
+            if (headerLower.includes('code') && !headerLower.includes('short')) {
+                return columnRenderers['short code'];
+            }
+            
+            return null;
+        }
+
         pageDisclaimers.forEach((item) => {
             const row = document.createElement('tr');
 
             // Only render cells for columns that have headers defined in authoring
             tableHeaders.forEach((header) => {
-                const headerKey = header.toLowerCase().trim();
-                const renderer = columnRenderers[headerKey];
+                const renderer = getRendererForHeader(header);
 
                 if (renderer) {
                     row.append(renderer(item));
                 } else {
-                    // If no specific renderer exists, create empty cell
+                    // If no specific renderer exists, create empty cell with header text for debugging
                     const cell = document.createElement('td');
+                    cell.setAttribute('data-header', header);
                     row.append(cell);
                 }
             });
