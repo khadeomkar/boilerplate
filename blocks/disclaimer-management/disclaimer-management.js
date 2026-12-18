@@ -165,7 +165,7 @@ export default async function decorate(block) {
           </div>
         </div>
 
-        <div class="disclaimer-library-table-wrapper">
+        <div class="table-wrapper">
           <table>
             <thead>
               <tr class="disclaimer-table-header"></tr>

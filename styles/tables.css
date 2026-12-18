@@ -1,0 +1,48 @@
+/* Common Table Styles */
+.table-wrapper {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--n300);
+  border-radius: 8px;
+  background: var(--white);
+}
+
+.table-wrapper table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table-wrapper th {
+  background: var(--n200);
+  text-align: left;
+  text-transform: capitalize;
+  font-size: 12.5px;
+  line-height: 12.5px;
+  font-weight: 700;
+  color: var(--n700);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--n300);
+  white-space: nowrap;
+}
+
+.table-wrapper td {
+  padding: 12px 14px;
+  color: var(--black);
+  border-bottom: 1px solid var(--n200);
+  vertical-align: middle;
+  font-size: 14px;
+}
+
+.table-wrapper tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table-wrapper tbody tr:nth-child(even) {
+  background: var(--n200);
+}
+
+.table-wrapper code {
+  font-family: 'Courier New', monospace;
+  overflow-wrap: anywhere;
+}
