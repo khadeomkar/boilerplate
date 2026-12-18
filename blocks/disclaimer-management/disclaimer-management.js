@@ -15,6 +15,9 @@ import { fetchGet } from '../../scripts/api-utils.js';
 // Import pagination utilities
 import { createPagination, getPaginatedItems } from '../../scripts/pagination-utils.js';
 
+// Import modal utility functions
+import { openModal, initializeModalEvents, modalContent } from '../../scripts/modal-utils.js';
+
 // Use API configuration constants
 const INITIAL_API_LIMIT = API_CONFIG.INITIAL_LIMIT;
 const SUBSEQUENT_API_LIMIT = API_CONFIG.SUBSEQUENT_LIMIT;
@@ -757,16 +760,9 @@ export default async function decorate(block) {
             : authorableSettings['no results'];
     }
 
-    // Close the preview modal using the close button.
-    closeModalButton.addEventListener('click', () => {
-        previewModal.close();
-    });
-
-    // Close the modal when clicking its backdrop.
-    previewModal.addEventListener('click', (event) => {
-        if (event.target === previewModal) {
-            previewModal.close();
-        }
+    // Initialize modal event listeners using utility function
+    initializeModalEvents(previewModal, {
+        closeOnBackdrop: true,
     });
 
     // More Links toggle functionality

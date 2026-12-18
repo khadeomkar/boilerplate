@@ -354,49 +354,7 @@ button.disclaimer-copy-button:active {
 }
 
 
-/* Preview Modal */
-.modal {
-  position: fixed;
-  inset: 0;
-  width: min(700px, calc(100% - 32px));
-  max-width: 700px;
-  max-height: 85vh;
-  margin: auto;
-  padding: 0;
-  border: none;
-  border-radius: 12px;
-  background: var(--white);
-  color: var(--black);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  overflow: hidden;
-}
-
-.modal::backdrop {
-  background: rgba(26, 26, 46, 0.55);
-  padding: 48px 20px;
-}
-
-.modal-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 22px 26px 16px;
-  border-bottom: 1px solid var(--n300);
-}
-
-.modal-heading {
-  flex: 1;
-  min-width: 0;
-}
-
-.modal-head h3 {
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--together-blue);
-  margin: 0 0 4px;
-}
-
+/* Modal-specific customizations for disclaimer preview */
 .disclaimer-preview-updated {
   margin: 0;
   font-size: 12.5px;
@@ -404,46 +362,8 @@ button.disclaimer-copy-button:active {
   line-height: 12.5px;
 }
 
-.disclaimer-modal-close {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--n600);
-  font-size: 40px;
-  font-weight: 300;
-  line-height: 1;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.disclaimer-modal-close:active {
-  transform: scale(0.95);
-}
-
-.modal-body {
-  max-height: calc(85vh - 100px);
-  padding: 20px 26px 26px;
-  overflow-y: auto;
-  font-size: 14px;
-  color: var(--black);
+.disclaimer-preview-text {
   line-height: 1.6;
-}
-
-.modal-body h4 {
-  margin: 18px 0 8px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--black);
-}
-
-.modal-body h4:first-child {
-  margin-top: 0;
 }
 
 .disclaimer-preview-shortcode {

@@ -1,0 +1,163 @@
+/* 
+ * Modal Styles
+ * Common styles for modal dialogs across the application
+ */
+
+/* Modal Dialog */
+.modal {
+  position: fixed;
+  inset: 0;
+  width: min(700px, calc(100% - 32px));
+  max-width: 700px;
+  max-height: 85vh;
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--black);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+.modal::backdrop {
+  background: rgba(26, 26, 46, 0.55);
+  padding: 48px 20px;
+}
+
+/* Modal Header */
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px 26px 16px;
+  border-bottom: 1px solid var(--n300);
+}
+
+.modal-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-head h3 {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--together-blue);
+  margin: 0 0 4px;
+}
+
+.modal-head p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--n600);
+  line-height: 12.5px;
+}
+
+/* Modal Close Button */
+.modal-close,
+[class*="-modal-close"] {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--n600);
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close:hover,
+[class*="-modal-close"]:hover {
+  background: var(--n200);
+  color: var(--n800);
+}
+
+.modal-close:active,
+[class*="-modal-close"]:active {
+  transform: scale(0.95);
+}
+
+/* Modal Body */
+.modal-body {
+  max-height: calc(85vh - 100px);
+  padding: 20px 26px 26px;
+  overflow-y: auto;
+  font-size: 14px;
+  color: var(--black);
+  line-height: 1.6;
+}
+
+.modal-body h4 {
+  margin: 18px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.modal-body h4:first-child {
+  margin-top: 0;
+}
+
+.modal-body p {
+  margin: 0 0 12px;
+}
+
+.modal-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* Modal Variants - Sizes */
+.modal.modal-sm {
+  max-width: 500px;
+  width: min(500px, calc(100% - 32px));
+}
+
+.modal.modal-lg {
+  max-width: 900px;
+  width: min(900px, calc(100% - 32px));
+}
+
+.modal.modal-xl {
+  max-width: 1200px;
+  width: min(1200px, calc(100% - 32px));
+}
+
+/* Modal Footer (optional) */
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 26px;
+  border-top: 1px solid var(--n300);
+  background: var(--n100);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .modal {
+    width: calc(100% - 24px);
+    max-height: 90vh;
+  }
+
+  .modal-head {
+    padding: 18px 20px 14px;
+  }
+
+  .modal-body {
+    padding: 16px 20px 20px;
+    max-height: calc(90vh - 90px);
+  }
+
+  .modal-footer {
+    padding: 14px 20px;
+  }
+}
